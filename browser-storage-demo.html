@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Browser Storage Demo - Interview Prep</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		body {
+			font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+			background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+			padding: 20px;
+			min-height: 100vh;
+		}
+
+		.container {
+			max-width: 1200px;
+			margin: 0 auto;
+			background: white;
+			border-radius: 10px;
+			padding: 30px;
+			box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+		}
+
+		h1 {
+			color: #333;
+			margin-bottom: 10px;
+			text-align: center;
+		}
+
+		.subtitle {
+			text-align: center;
+			color: #666;
+			margin-bottom: 30px;
+		}
+
+		.storage-section {
+			margin-bottom: 40px;
+			padding: 20px;
+			border: 2px solid #e0e0e0;
+			border-radius: 8px;
+			background: #f9f9f9;
+		}
+
+		.storage-section h2 {
+			color: #667eea;
+			margin-bottom: 15px;
+			padding-bottom: 10px;
+			border-bottom: 2px solid #667eea;
+		}
+
+		.input-group {
+			display: flex;
+			gap: 10px;
+			margin-bottom: 15px;
+			flex-wrap: wrap;
+		}
+
+		input[type="text"] {
+			flex: 1;
+			padding: 10px;
+			border: 2px solid #ddd;
+			border-radius: 5px;
+			font-size: 14px;
+			min-width: 200px;
+		}
+
+		input[type="text"]:focus {
+			outline: none;
+			border-color: #667eea;
+		}
+
+		button {
+			padding: 10px 20px;
+			border: none;
+			border-radius: 5px;
+			cursor: pointer;
+			font-size: 14px;
+			font-weight: 600;
+			transition: all 0.3s;
+		}
+
+		.btn-primary {
+			background: #667eea;
+			color: white;
+		}
+
+		.btn-primary:hover {
+			background: #5568d3;
+			transform: translateY(-2px);
+		}
+
+		.btn-danger {
+			background: #e74c3c;
+			color: white;
+		}
+
+		.btn-danger:hover {
+			background: #c0392b;
+		}
+
+		.btn-success {
+			background: #27ae60;
+			color: white;
+		}
+
+		.btn-success:hover {
+			background: #229954;
+		}
+
+		.display-area {
+			background: white;
+			padding: 15px;
+			border-radius: 5px;
+			border: 1px solid #ddd;
+			margin-top: 15px;
+			min-height: 50px;
+			font-family: 'Courier New', monospace;
+			font-size: 13px;
+			white-space: pre-wrap;
+			word-break: break-all;
+		}
+
+		.info-box {
+			background: #e3f2fd;
+			padding: 15px;
+			border-radius: 5px;
+			margin-bottom: 15px;
+			border-left: 4px solid #2196f3;
+		}
+
+		.info-box strong {
+			color: #1976d2;
+		}
+
+		.comparison-table {
+			width: 100%;
+			border-collapse: collapse;
+			margin-top: 20px;
+		}
+
+		.comparison-table th,
+		.comparison-table td {
+			padding: 12px;
+			text-align: left;
+			border: 1px solid #ddd;
+		}
+
+		.comparison-table th {
+			background: #667eea;
+			color: white;
+		}
+
+		.comparison-table tr:nth-child(even) {
+			background: #f5f5f5;
+		}
+
+		.test-instructions {
+			background: #fff3cd;
+			padding: 15px;
+			border-radius: 5px;
+			margin-top: 20px;
+			border-left: 4px solid #ffc107;
+		}
+
+		.test-instructions h3 {
+			color: #856404;
+			margin-bottom: 10px;
+		}
+
+		.test-instructions ol {
+			margin-left: 20px;
+			color: #856404;
+		}
+
+		.test-instructions li {
+			margin-bottom: 5px;
+		}
+	</style>
+</head>
+
+<body>
+	<div class="container">
+		<h1>🍪 Browser Storage Demo</h1>
+		<p class="subtitle">Interactive guide for Cookies, localStorage, and sessionStorage</p>
+
+		<!-- Cookies Section -->
+		<div class="storage-section">
+			<h2>1. Cookies 🍪</h2>
+			<div class="info-box">
+				<strong>Characteristics:</strong> Max 4KB, Sent with requests, Can expire, Server accessible
+			</div>
+			<div class="input-group">
+				<input type="text" id="cookieKey" placeholder="Cookie name (e.g., username)">
+				<input type="text" id="cookieValue" placeholder="Cookie value (e.g., John)">
+				<input type="text" id="cookieDays" placeholder="Days to expire (e.g., 7)">
+				<button class="btn-primary" onclick="setCookie()">Set Cookie</button>
+				<button class="btn-success" onclick="getCookie()">Get Cookie</button>
+				<button class="btn-danger" onclick="deleteCookie()">Delete Cookie</button>
+			</div>
+			<div class="display-area" id="cookieDisplay">No cookies set</div>
+		</div>
+
+		<!-- localStorage Section -->
+		<div class="storage-section">
+			<h2>2. localStorage 💾</h2>
+			<div class="info-box">
+				<strong>Characteristics:</strong> ~5-10MB, Persists after browser close, Client-side only, Never expires
+			</div>
+			<div class="input-group">
+				<input type="text" id="localKey" placeholder="Key (e.g., user)">
+				<input type="text" id="localValue" placeholder="Value (e.g., {'name':'John'})">
+				<button class="btn-primary" onclick="setLocalStorage()">Set localStorage</button>
+				<button class="btn-success" onclick="getLocalStorage()">Get localStorage</button>
+				<button class="btn-danger" onclick="deleteLocalStorage()">Delete localStorage</button>
+				<button class="btn-danger" onclick="clearLocalStorage()">Clear All</button>
+			</div>
+			<div class="display-area" id="localDisplay">No localStorage data</div>
+		</div>
+
+		<!-- sessionStorage Section -->
+		<div class="storage-section">
+			<h2>3. sessionStorage 📝</h2>
+			<div class="info-box">
+				<strong>Characteristics:</strong> ~5-10MB, Cleared when tab closes, Tab-specific, Client-side only
+			</div>
+			<div class="input-group">
+				<input type="text" id="sessionKey" placeholder="Key (e.g., tempData)">
+				<input type="text" id="sessionValue" placeholder="Value (e.g., temporary)">
+				<button class="btn-primary" onclick="setSessionStorage()">Set sessionStorage</button>
+				<button class="btn-success" onclick="getSessionStorage()">Get sessionStorage</button>
+				<button class="btn-danger" onclick="deleteSessionStorage()">Delete sessionStorage</button>
+				<button class="btn-danger" onclick="clearSessionStorage()">Clear All</button>
+			</div>
+			<div class="display-area" id="sessionDisplay">No sessionStorage data</div>
+		</div>
+
+		<!-- Comparison Table -->
+		<div class="storage-section">
+			<h2>4. Comparison Table</h2>
+			<table class="comparison-table">
+				<thead>
+					<tr>
+						<th>Feature</th>
+						<th>Cookies</th>
+						<th>localStorage</th>
+						<th>sessionStorage</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><strong>Size Limit</strong></td>
+						<td>~4KB</td>
+						<td>~5-10MB</td>
+						<td>~5-10MB</td>
+					</tr>
+					<tr>
+						<td><strong>Expiration</strong></td>
+						<td>Manual (expires/max-age)</td>
+						<td>Never (until cleared)</td>
+						<td>Tab close</td>
+					</tr>
+					<tr>
+						<td><strong>Scope</strong></td>
+						<td>Domain</td>
+						<td>Origin (all tabs)</td>
+						<td>Tab-specific</td>
+					</tr>
+					<tr>
+						<td><strong>Sent with Requests</strong></td>
+						<td>Yes</td>
+						<td>No</td>
+						<td>No</td>
+					</tr>
+					<tr>
+						<td><strong>Server Access</strong></td>
+						<td>Yes</td>
+						<td>No</td>
+						<td>No</td>
+					</tr>
+					<tr>
+						<td><strong>Use Case</strong></td>
+						<td>Auth tokens, small data</td>
+						<td>Persistent preferences</td>
+						<td>Temporary form data</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Test Instructions -->
+		<div class="test-instructions">
+			<h3>🧪 Test Instructions</h3>
+			<ol>
+				<li><strong>Test localStorage persistence:</strong> Set a value, close browser, reopen - data persists
+				</li>
+				<li><strong>Test sessionStorage:</strong> Set a value, close tab - data is lost</li>
+				<li><strong>Test cross-tab localStorage:</strong> Open two tabs, set data in one, refresh other - data
+					appears</li>
+				<li><strong>Test sessionStorage isolation:</strong> Set different values in two tabs - they don't
+					interfere</li>
+				<li><strong>Test cookie expiration:</strong> Set cookie with 1 day expiry, check browser DevTools</li>
+				<li><strong>Check Network tab:</strong> See cookies being sent with requests</li>
+			</ol>
+		</div>
+	</div>
+
+	<script>
+		// Cookie Functions
+		function setCookie() {
+			const name = document.getElementById('cookieKey').value;
+			const value = document.getElementById('cookieValue').value;
+			const days = parseInt(document.getElementById('cookieDays').value) || 7;
+
+			if (!name || !value) {
+				alert('Please enter both key and value');
+				return;
+			}
+
+			const expires = new Date();
+			expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+			document.cookie = `${name}=${value};expires=${expires.toUTCString()};path=/`;
+
+			getCookie();
+		}
+
+		function getCookie() {
+			const name = document.getElementById('cookieKey').value;
+			if (!name) {
+				// Show all cookies
+				const allCookies = document.cookie || 'No cookies found';
+				document.getElementById('cookieDisplay').textContent = allCookies;
+				return;
+			}
+
+			const nameEQ = name + "=";
+			const ca = document.cookie.split(';');
+			let found = false;
+
+			for (let i = 0; i < ca.length; i++) {
+				let c = ca[i];
+				while (c.charAt(0) === ' ') c = c.substring(1, c.length);
+				if (c.indexOf(nameEQ) === 0) {
+					document.getElementById('cookieDisplay').textContent =
+						`Cookie "${name}": ${c.substring(nameEQ.length, c.length)}`;
+					found = true;
+					break;
+				}
+			}
+
+			if (!found) {
+				document.getElementById('cookieDisplay').textContent = `Cookie "${name}" not found`;
+			}
+		}
+
+		function deleteCookie() {
+			const name = document.getElementById('cookieKey').value;
+			if (!name) {
+				alert('Please enter cookie name');
+				return;
+			}
+
+			document.cookie = `${name}=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;`;
+			document.getElementById('cookieDisplay').textContent = `Cookie "${name}" deleted`;
+		}
+
+		// localStorage Functions
+		function setLocalStorage() {
+			const key = document.getElementById('localKey').value;
+			const value = document.getElementById('localValue').value;
+
+			if (!key || !value) {
+				alert('Please enter both key and value');
+				return;
+			}
+
+			try {
+				// Try to parse as JSON, if fails store as string
+				let parsedValue;
+				try {
+					parsedValue = JSON.parse(value);
+					localStorage.setItem(key, JSON.stringify(parsedValue));
+				} catch {
+					localStorage.setItem(key, value);
+				}
+				getLocalStorage();
+			} catch (e) {
+				alert('Error: ' + e.message);
+			}
+		}
+
+		function getLocalStorage() {
+			const key = document.getElementById('localKey').value;
+			if (!key) {
+				// Show all localStorage
+				const all = {};
+				for (let i = 0; i < localStorage.length; i++) {
+					const k = localStorage.key(i);
+					all[k] = localStorage.getItem(k);
+				}
+				document.getElementById('localDisplay').textContent =
+					Object.keys(all).length > 0
+						? JSON.stringify(all, null, 2)
+						: 'No localStorage data';
+				return;
+			}
+
+			const value = localStorage.getItem(key);
+			if (value) {
+				try {
+					const parsed = JSON.parse(value);
+					document.getElementById('localDisplay').textContent =
+						`Key "${key}":\n${JSON.stringify(parsed, null, 2)}`;
+				} catch {
+					document.getElementById('localDisplay').textContent =
+						`Key "${key}": ${value}`;
+				}
+			} else {
+				document.getElementById('localDisplay').textContent = `Key "${key}" not found`;
+			}
+		}
+
+		function deleteLocalStorage() {
+			const key = document.getElementById('localKey').value;
+			if (!key) {
+				alert('Please enter key');
+				return;
+			}
+
+			localStorage.removeItem(key);
+			document.getElementById('localDisplay').textContent = `Key "${key}" deleted`;
+		}
+
+		function clearLocalStorage() {
+			if (confirm('Clear all localStorage data?')) {
+				localStorage.clear();
+				document.getElementById('localDisplay').textContent = 'All localStorage cleared';
+			}
+		}
+
+		// sessionStorage Functions
+		function setSessionStorage() {
+			const key = document.getElementById('sessionKey').value;
+			const value = document.getElementById('sessionValue').value;
+
+			if (!key || !value) {
+				alert('Please enter both key and value');
+				return;
+			}
+
+			try {
+				try {
+					const parsedValue = JSON.parse(value);
+					sessionStorage.setItem(key, JSON.stringify(parsedValue));
+				} catch {
+					sessionStorage.setItem(key, value);
+				}
+				getSessionStorage();
+			} catch (e) {
+				alert('Error: ' + e.message);
+			}
+		}
+
+		function getSessionStorage() {
+			const key = document.getElementById('sessionKey').value;
+			if (!key) {
+				// Show all sessionStorage
+				const all = {};
+				for (let i = 0; i < sessionStorage.length; i++) {
+					const k = sessionStorage.key(i);
+					all[k] = sessionStorage.getItem(k);
+				}
+				document.getElementById('sessionDisplay').textContent =
+					Object.keys(all).length > 0
+						? JSON.stringify(all, null, 2)
+						: 'No sessionStorage data';
+				return;
+			}
+
+			const value = sessionStorage.getItem(key);
+			if (value) {
+				try {
+					const parsed = JSON.parse(value);
+					document.getElementById('sessionDisplay').textContent =
+						`Key "${key}":\n${JSON.stringify(parsed, null, 2)}`;
+				} catch {
+					document.getElementById('sessionDisplay').textContent =
+						`Key "${key}": ${value}`;
+				}
+			} else {
+				document.getElementById('sessionDisplay').textContent = `Key "${key}" not found`;
+			}
+		}
+
+		function deleteSessionStorage() {
+			const key = document.getElementById('sessionKey').value;
+			if (!key) {
+				alert('Please enter key');
+				return;
+			}
+
+			sessionStorage.removeItem(key);
+			document.getElementById('sessionDisplay').textContent = `Key "${key}" deleted`;
+		}
+
+		function clearSessionStorage() {
+			if (confirm('Clear all sessionStorage data?')) {
+				sessionStorage.clear();
+				document.getElementById('sessionDisplay').textContent = 'All sessionStorage cleared';
+			}
+		}
+
+		// Listen for storage events (cross-tab communication)
+		window.addEventListener('storage', (e) => {
+			console.log('Storage event detected:', e);
+			alert(`Storage changed!\nKey: ${e.key}\nOld: ${e.oldValue}\nNew: ${e.newValue}`);
+		});
+
+		// Initialize display
+		window.addEventListener('load', () => {
+			getCookie();
+			getLocalStorage();
+			getSessionStorage();
+		});
+	</script>
+</body>
+
+</html>
